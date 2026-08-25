@@ -1,36 +1,69 @@
-<script>
+<script lang="ts">
   import { Textarea } from "flowbite-svelte";
-  import NodeCreate from "./components/NodeCreate.svelte";
-  import NodePreview from "./components/NodePreview.svelte";
-  import RootNodePreview from "./components/RootNodePreview.svelte";
-  import RootNodeCreate from "./components/RootNodeCreate.svelte";
-  let json = $state({
-    _meta: {},
-    _definitions: {},
+  import type { CmsDocumentObject } from "$lib/cms";
+  import MetaEditor from "./components/MetaEditor.svelte";
+  import DefinitionsEditor from "./components/DefinitionsEditor.svelte";
+  import RootNodeEditor from "./components/RootNodeEditor.svelte";
+  import { Button } from "flowbite-svelte";
+
+  let json = $state<CmsDocumentObject>({
+    _meta: {
+      id: "",
+      author: "",
+      description: "",
+      revisions: { major: "0", minor: "0" },
+    },
+    _definitions: {
+      tokens: {},
+      i18n: {},
+      media: {},
+      styleClasses: {},
+    },
     root: [],
   });
-  let textEditorProps = {
-    id: "textArea",
-    name: "textArea",
-    rows: 20,
-  };
+
   let jsonAsText = $derived(JSON.stringify(json, null, 2));
 </script>
 
-<div id="page-container">
-  <div id="navbar">CMS app</div>
-  <div id="visual-editor-container">
-    <RootNodeCreate container={json.root} />
-    <div id="root-nodes">
-      {#each json.root as childNode}
-        <RootNodePreview container={json.root} node={childNode} />
+<div class="flex h-screen overflow-hidden">
+  <!-- Left panel: visual editor -->
+  <div class="flex-1 overflow-auto p-6 space-y-8">
+    <h1 class="text-2xl font-bold">CMS Editor</h1>
+
+    <MetaEditor meta={json._meta} />
+
+    <DefinitionsEditor definitions={json._definitions} />
+
+    <section class="space-y-4">
+      <div class="flex items-center gap-4">
+        <h2 class="text-xl font-semibold">Pages</h2>
+        <Button
+          size="xs"
+          onclick={() => {
+            json.root.push({
+              page: { slug: "", title: "", description: "" },
+              children: [],
+            });
+          }}
+        >
+          Add page
+        </Button>
+      </div>
+
+      {#each json.root as rootNode, i}
+        <RootNodeEditor
+          node={rootNode}
+          onRemove={() => json.root.splice(i, 1)}
+        />
       {/each}
-    </div>
+    </section>
   </div>
-  <div id="cms-editor-preview-container">
-    <div id="preview-container">EMPTY</div>
-    <div id="editor-container">
-      <Textarea {...textEditorProps} bind:value={jsonAsText} />
+
+  <!-- Right panel: JSON preview -->
+  <div class="w-[480px] shrink-0 border-l flex flex-col">
+    <div class="px-4 py-3 border-b font-semibold text-sm">Raw JSON</div>
+    <div class="flex-1 overflow-auto p-4">
+      <Textarea class="h-full font-mono text-xs" readonly>{jsonAsText}</Textarea>
     </div>
   </div>
 </div>
