@@ -1,5 +1,16 @@
 <script lang="ts">
-  import { Input, Label, Button, Table, TableHead, TableBody, TableBodyRow, TableHeadCell, TableBodyCell } from "flowbite-svelte";
+  import {
+    Input,
+    Label,
+    Button,
+    Table,
+    TableHead,
+    TableBody,
+    TableBodyRow,
+    TableHeadCell,
+    TableBodyCell,
+    Radio,
+  } from "flowbite-svelte";
   import type { CmsNode } from "$lib/cms";
   import NodeEditor from "./NodeEditor.svelte";
 
@@ -18,7 +29,7 @@
 
   function addEvent() {
     if (!node.events) node.events = [];
-    node.events.push({ type: "", action: "" });
+    node.events.push({ type: "Function", name: "" });
   }
 
   function removeEvent(i: number) {
@@ -29,7 +40,11 @@
     if (node.repeat) {
       node.repeat = undefined;
     } else {
-      node.repeat = { dataSource: "", itemKey: "", template: { id: "", type: "" } };
+      node.repeat = {
+        dataSource: "",
+        itemKey: "",
+        template: { id: "", type: "" },
+      };
     }
   }
 
@@ -37,7 +52,7 @@
     if (node.gate) {
       node.gate = undefined;
     } else {
-      node.gate = {};
+      node.gate = { allOf: [], not: [], eval: "any" };
     }
   }
 
@@ -53,11 +68,12 @@
 
 <div class="border-l-2 border-gray-300 pl-3 space-y-2">
   <div class="flex items-center gap-2">
-    <span class="text-sm font-medium text-gray-600">{node.id || "(no id)"}</span>
+    <span class="text-sm font-medium text-gray-600">{node.id || "(no id)"}</span
+    >
     <span class="text-xs text-gray-400">{node.type}</span>
     <div class="ml-auto flex gap-1">
-      <Button size="xs" outline onclick={() => showAdvanced = !showAdvanced}>
-        {showAdvanced ? "Hide" : "Advanced"}
+      <Button size="xs" outline onclick={() => (showAdvanced = !showAdvanced)}>
+        {showAdvanced ? "Hide" : "Show" + " Advanced"}
       </Button>
       <Button size="xs" color="red" onclick={onRemove}>×</Button>
     </div>
@@ -66,11 +82,19 @@
   <div class="grid grid-cols-2 gap-2">
     <div>
       <Label class="text-xs">id</Label>
-      <Input size="sm" bind:value={node.id} />
+      <Input
+        size="sm"
+        {...node.id ? {} : { color: "red" }}
+        bind:value={node.id}
+      />
     </div>
     <div>
       <Label class="text-xs">type</Label>
-      <Input size="sm" bind:value={node.type} />
+      <Input
+        size="sm"
+        {...node.type ? {} : { color: "red" }}
+        bind:value={node.type}
+      />
     </div>
   </div>
 
@@ -112,7 +136,9 @@
                 <Input size="sm" bind:value={node.props![key]} />
               </TableBodyCell>
               <TableBodyCell>
-                <Button size="xs" color="red" onclick={() => removeProp(key)}>×</Button>
+                <Button size="xs" color="red" onclick={() => removeProp(key)}
+                  >×</Button
+                >
               </TableBodyCell>
             </TableBodyRow>
           {/each}
@@ -143,7 +169,6 @@
         <Table striped>
           <TableHead>
             <TableHeadCell>type</TableHeadCell>
-            <TableHeadCell>action</TableHeadCell>
             <TableHeadCell>name</TableHeadCell>
             <TableHeadCell class="w-10"></TableHeadCell>
           </TableHead>
@@ -151,16 +176,15 @@
             {#each node.events ?? [] as event, i}
               <TableBodyRow>
                 <TableBodyCell>
-                  <Input size="sm" bind:value={event.type} />
-                </TableBodyCell>
-                <TableBodyCell>
-                  <Input size="sm" bind:value={event.action} />
+                  <Input size="sm" bind:value={event.type} readonly />
                 </TableBodyCell>
                 <TableBodyCell>
                   <Input size="sm" bind:value={event.name} />
                 </TableBodyCell>
                 <TableBodyCell>
-                  <Button size="xs" color="red" onclick={() => removeEvent(i)}>×</Button>
+                  <Button size="xs" color="red" onclick={() => removeEvent(i)}
+                    >×</Button
+                  >
                 </TableBodyCell>
               </TableBodyRow>
             {/each}
@@ -190,8 +214,16 @@
           <div>
             <Label class="text-xs">template</Label>
             <div class="grid grid-cols-2 gap-1">
-              <Input size="sm" placeholder="id" bind:value={node.repeat.template.id} />
-              <Input size="sm" placeholder="type" bind:value={node.repeat.template.type} />
+              <Input
+                size="sm"
+                placeholder="id"
+                bind:value={node.repeat.template.id}
+              />
+              <Input
+                size="sm"
+                placeholder="type"
+                bind:value={node.repeat.template.type}
+              />
             </div>
           </div>
         </div>
@@ -215,7 +247,9 @@
               value={node.gate.allOf?.join(", ") ?? ""}
               oninput={(e) => {
                 const val = (e.target as HTMLInputElement).value;
-                node.gate!.allOf = val ? val.split(",").map(s => s.trim()) : undefined;
+                node.gate!.allOf = val
+                  ? val.split(",").map((s) => s.trim())
+                  : undefined;
               }}
             />
           </div>
@@ -226,13 +260,22 @@
               value={node.gate.not?.join(", ") ?? ""}
               oninput={(e) => {
                 const val = (e.target as HTMLInputElement).value;
-                node.gate!.not = val ? val.split(",").map(s => s.trim()) : undefined;
+                node.gate!.not = val
+                  ? val.split(",").map((s) => s.trim())
+                  : undefined;
               }}
             />
           </div>
           <div>
             <Label class="text-xs">eval</Label>
-            <Input size="sm" bind:value={node.gate.eval} />
+            <div class="flex gap-4">
+              <Radio name="gate-eval" value="any" bind:group={node.gate.eval}
+                >Any</Radio
+              >
+              <Radio name="gate-eval" value="all" bind:group={node.gate.eval}
+                >All</Radio
+              >
+            </div>
           </div>
         </div>
       {/if}
