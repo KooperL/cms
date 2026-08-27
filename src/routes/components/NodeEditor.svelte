@@ -1,19 +1,15 @@
 <script lang="ts">
-  import { Input, Label, Button, Textarea } from "flowbite-svelte";
-  import type { CmsNode, CmsEvent, CmsRepeat, CmsGate } from "$lib/cms";
+  import { Input, Label, Button, Table, TableHead, TableBody, TableBodyRow, TableHeadCell, TableBodyCell } from "flowbite-svelte";
+  import type { CmsNode } from "$lib/cms";
   import NodeEditor from "./NodeEditor.svelte";
 
   let { node, onRemove }: { node: CmsNode; onRemove: () => void } = $props();
 
   let showAdvanced = $state(false);
 
-  function ensureProps() {
-    if (!node.props) node.props = {};
-  }
-
   function addProp() {
-    ensureProps();
-    node.props![""] = "";
+    if (!node.props) node.props = {};
+    node.props[""] = "";
   }
 
   function removeProp(key: string) {
@@ -43,6 +39,15 @@
     } else {
       node.gate = {};
     }
+  }
+
+  function addChild() {
+    if (!node.children) node.children = [];
+    node.children.push({ id: "", type: "" });
+  }
+
+  function removeChild(i: number) {
+    if (node.children) node.children.splice(i, 1);
   }
 </script>
 
@@ -74,47 +79,94 @@
     <Input size="sm" bind:value={node.styling} />
   </div>
 
-  <!-- Props -->
+  <!-- Props as table -->
   <div class="space-y-1">
     <div class="flex items-center gap-2">
       <span class="text-xs font-medium">props</span>
       <Button size="xs" onclick={addProp}>+</Button>
     </div>
-    {#each Object.entries(node.props ?? {}) as [key, value]}
-      <div class="flex items-center gap-1">
-        <Input
-          size="sm"
-          placeholder="key"
-          value={key}
-          oninput={(e) => {
-            const newKey = (e.target as HTMLInputElement).value;
-            if (node.props) {
-              node.props[newKey] = node.props[key];
-              if (newKey !== key) delete node.props[key];
-            }
-          }}
-        />
-        <Input size="sm" placeholder="value" bind:value={node.props![key]} />
-        <Button size="xs" color="red" onclick={() => removeProp(key)}>×</Button>
-      </div>
+    {#if Object.keys(node.props ?? {}).length > 0}
+      <Table striped>
+        <TableHead>
+          <TableHeadCell>key</TableHeadCell>
+          <TableHeadCell>value</TableHeadCell>
+          <TableHeadCell class="w-10"></TableHeadCell>
+        </TableHead>
+        <TableBody>
+          {#each Object.entries(node.props ?? {}) as [key, value]}
+            <TableBodyRow>
+              <TableBodyCell>
+                <Input
+                  size="sm"
+                  value={key}
+                  oninput={(e) => {
+                    const newKey = (e.target as HTMLInputElement).value;
+                    if (node.props) {
+                      node.props[newKey] = node.props[key];
+                      if (newKey !== key) delete node.props[key];
+                    }
+                  }}
+                />
+              </TableBodyCell>
+              <TableBodyCell>
+                <Input size="sm" bind:value={node.props![key]} />
+              </TableBodyCell>
+              <TableBodyCell>
+                <Button size="xs" color="red" onclick={() => removeProp(key)}>×</Button>
+              </TableBodyCell>
+            </TableBodyRow>
+          {/each}
+        </TableBody>
+      </Table>
+    {/if}
+  </div>
+
+  <!-- Children always visible -->
+  <div class="space-y-1">
+    <div class="flex items-center gap-2">
+      <span class="text-xs font-medium">children</span>
+      <Button size="xs" onclick={addChild}>+</Button>
+    </div>
+    {#each node.children ?? [] as child, i}
+      <NodeEditor node={child} onRemove={() => removeChild(i)} />
     {/each}
   </div>
 
   {#if showAdvanced}
-    <!-- Events -->
+    <!-- Events as table -->
     <div class="space-y-1">
       <div class="flex items-center gap-2">
         <span class="text-xs font-medium">events</span>
         <Button size="xs" onclick={addEvent}>+</Button>
       </div>
-      {#each node.events ?? [] as event, i}
-        <div class="flex items-center gap-1">
-          <Input size="sm" placeholder="type" bind:value={event.type} />
-          <Input size="sm" placeholder="action" bind:value={event.action} />
-          <Input size="sm" placeholder="name" bind:value={event.name} />
-          <Button size="xs" color="red" onclick={() => removeEvent(i)}>×</Button>
-        </div>
-      {/each}
+      {#if (node.events ?? []).length > 0}
+        <Table striped>
+          <TableHead>
+            <TableHeadCell>type</TableHeadCell>
+            <TableHeadCell>action</TableHeadCell>
+            <TableHeadCell>name</TableHeadCell>
+            <TableHeadCell class="w-10"></TableHeadCell>
+          </TableHead>
+          <TableBody>
+            {#each node.events ?? [] as event, i}
+              <TableBodyRow>
+                <TableBodyCell>
+                  <Input size="sm" bind:value={event.type} />
+                </TableBodyCell>
+                <TableBodyCell>
+                  <Input size="sm" bind:value={event.action} />
+                </TableBodyCell>
+                <TableBodyCell>
+                  <Input size="sm" bind:value={event.name} />
+                </TableBodyCell>
+                <TableBodyCell>
+                  <Button size="xs" color="red" onclick={() => removeEvent(i)}>×</Button>
+                </TableBodyCell>
+              </TableBodyRow>
+            {/each}
+          </TableBody>
+        </Table>
+      {/if}
     </div>
 
     <!-- Repeat -->
@@ -184,28 +236,6 @@
           </div>
         </div>
       {/if}
-    </div>
-
-    <!-- Children -->
-    <div class="space-y-1">
-      <div class="flex items-center gap-2">
-        <span class="text-xs font-medium">children</span>
-        <Button
-          size="xs"
-          onclick={() => {
-            if (!node.children) node.children = [];
-            node.children.push({ id: "", type: "" });
-          }}
-        >
-          +
-        </Button>
-      </div>
-      {#each node.children ?? [] as child, i}
-        <NodeEditor
-          node={child}
-          onRemove={() => node.children!.splice(i, 1)}
-        />
-      {/each}
     </div>
   {/if}
 </div>

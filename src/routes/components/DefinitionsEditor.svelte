@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { Input, Label, Button, Select } from "flowbite-svelte";
-  import type { CmsDefinitions, CmsMedia, CmsMediaKind } from "$lib/cms";
+  import { Input, Label, Button, Select, Table, TableHead, TableBody, TableBodyRow, TableHeadCell, TableBodyCell } from "flowbite-svelte";
+  import type { CmsDefinitions } from "$lib/cms";
 
   let { definitions }: { definitions: CmsDefinitions } = $props();
 
@@ -10,6 +10,12 @@
 
   function removeEntry(map: Record<string, string>, key: string) {
     delete map[key];
+  }
+
+  function renameKey(map: Record<string, string>, oldKey: string, newKey: string) {
+    if (newKey === oldKey) return;
+    map[newKey] = map[oldKey];
+    delete map[oldKey];
   }
 
   function addMedia() {
@@ -30,17 +36,30 @@
       <h3 class="font-medium">tokens</h3>
       <Button size="xs" onclick={() => addEntry(definitions.tokens)}>Add</Button>
     </div>
-    {#each Object.entries(definitions.tokens) as [key, value], i}
-      <div class="flex items-center gap-2">
-        <Input placeholder="key" value={key} oninput={(e) => {
-          const newKey = (e.target as HTMLInputElement).value;
-          definitions.tokens[newKey] = definitions.tokens[key];
-          if (newKey !== key) delete definitions.tokens[key];
-        }} />
-        <Input placeholder="value" bind:value={definitions.tokens[key]} />
-        <Button size="xs" color="red" onclick={() => removeEntry(definitions.tokens, key)}>×</Button>
-      </div>
-    {/each}
+    {#if Object.keys(definitions.tokens).length > 0}
+      <Table striped>
+        <TableHead>
+          <TableHeadCell>key</TableHeadCell>
+          <TableHeadCell>value</TableHeadCell>
+          <TableHeadCell class="w-10"></TableHeadCell>
+        </TableHead>
+        <TableBody>
+          {#each Object.entries(definitions.tokens) as [key, value]}
+            <TableBodyRow>
+              <TableBodyCell>
+                <Input size="sm" value={key} oninput={(e) => renameKey(definitions.tokens, key, (e.target as HTMLInputElement).value)} />
+              </TableBodyCell>
+              <TableBodyCell>
+                <Input size="sm" bind:value={definitions.tokens[key]} />
+              </TableBodyCell>
+              <TableBodyCell>
+                <Button size="xs" color="red" onclick={() => removeEntry(definitions.tokens, key)}>×</Button>
+              </TableBodyCell>
+            </TableBodyRow>
+          {/each}
+        </TableBody>
+      </Table>
+    {/if}
   </div>
 
   <!-- i18n -->
@@ -49,17 +68,30 @@
       <h3 class="font-medium">i18n</h3>
       <Button size="xs" onclick={() => addEntry(definitions.i18n)}>Add</Button>
     </div>
-    {#each Object.entries(definitions.i18n) as [key, value], i}
-      <div class="flex items-center gap-2">
-        <Input placeholder="key" value={key} oninput={(e) => {
-          const newKey = (e.target as HTMLInputElement).value;
-          definitions.i18n[newKey] = definitions.i18n[key];
-          if (newKey !== key) delete definitions.i18n[key];
-        }} />
-        <Input placeholder="value" bind:value={definitions.i18n[key]} />
-        <Button size="xs" color="red" onclick={() => removeEntry(definitions.i18n, key)}>×</Button>
-      </div>
-    {/each}
+    {#if Object.keys(definitions.i18n).length > 0}
+      <Table striped>
+        <TableHead>
+          <TableHeadCell>key</TableHeadCell>
+          <TableHeadCell>value</TableHeadCell>
+          <TableHeadCell class="w-10"></TableHeadCell>
+        </TableHead>
+        <TableBody>
+          {#each Object.entries(definitions.i18n) as [key, value]}
+            <TableBodyRow>
+              <TableBodyCell>
+                <Input size="sm" value={key} oninput={(e) => renameKey(definitions.i18n, key, (e.target as HTMLInputElement).value)} />
+              </TableBodyCell>
+              <TableBodyCell>
+                <Input size="sm" bind:value={definitions.i18n[key]} />
+              </TableBodyCell>
+              <TableBodyCell>
+                <Button size="xs" color="red" onclick={() => removeEntry(definitions.i18n, key)}>×</Button>
+              </TableBodyCell>
+            </TableBodyRow>
+          {/each}
+        </TableBody>
+      </Table>
+    {/if}
   </div>
 
   <!-- styleClasses -->
@@ -68,17 +100,30 @@
       <h3 class="font-medium">styleClasses</h3>
       <Button size="xs" onclick={() => addEntry(definitions.styleClasses)}>Add</Button>
     </div>
-    {#each Object.entries(definitions.styleClasses) as [key, value], i}
-      <div class="flex items-center gap-2">
-        <Input placeholder="key" value={key} oninput={(e) => {
-          const newKey = (e.target as HTMLInputElement).value;
-          definitions.styleClasses[newKey] = definitions.styleClasses[key];
-          if (newKey !== key) delete definitions.styleClasses[key];
-        }} />
-        <Input placeholder="value" bind:value={definitions.styleClasses[key]} />
-        <Button size="xs" color="red" onclick={() => removeEntry(definitions.styleClasses, key)}>×</Button>
-      </div>
-    {/each}
+    {#if Object.keys(definitions.styleClasses).length > 0}
+      <Table striped>
+        <TableHead>
+          <TableHeadCell>key</TableHeadCell>
+          <TableHeadCell>value</TableHeadCell>
+          <TableHeadCell class="w-10"></TableHeadCell>
+        </TableHead>
+        <TableBody>
+          {#each Object.entries(definitions.styleClasses) as [key, value]}
+            <TableBodyRow>
+              <TableBodyCell>
+                <Input size="sm" value={key} oninput={(e) => renameKey(definitions.styleClasses, key, (e.target as HTMLInputElement).value)} />
+              </TableBodyCell>
+              <TableBodyCell>
+                <Input size="sm" bind:value={definitions.styleClasses[key]} />
+              </TableBodyCell>
+              <TableBodyCell>
+                <Button size="xs" color="red" onclick={() => removeEntry(definitions.styleClasses, key)}>×</Button>
+              </TableBodyCell>
+            </TableBodyRow>
+          {/each}
+        </TableBody>
+      </Table>
+    {/if}
   </div>
 
   <!-- Media -->
@@ -87,24 +132,47 @@
       <h3 class="font-medium">media</h3>
       <Button size="xs" onclick={addMedia}>Add</Button>
     </div>
-    {#each Object.entries(definitions.media) as [key, media], i}
-      <div class="flex items-center gap-2">
-        <Input placeholder="key" value={key} oninput={(e) => {
-          const newKey = (e.target as HTMLInputElement).value;
-          definitions.media[newKey] = definitions.media[key];
-          if (newKey !== key) delete definitions.media[key];
-        }} />
-        <Select bind:value={media.kind}>
-          <option value="image">image</option>
-          <option value="icon">icon</option>
-        </Select>
-        <Select bind:value={media.source}>
-          <option value="bundled">bundled</option>
-          <option value="remote">remote</option>
-        </Select>
-        <Input placeholder="ref" bind:value={media.ref} />
-        <Button size="xs" color="red" onclick={() => removeMedia(key)}>×</Button>
-      </div>
-    {/each}
+    {#if Object.keys(definitions.media).length > 0}
+      <Table striped>
+        <TableHead>
+          <TableHeadCell>key</TableHeadCell>
+          <TableHeadCell>kind</TableHeadCell>
+          <TableHeadCell>source</TableHeadCell>
+          <TableHeadCell>ref</TableHeadCell>
+          <TableHeadCell class="w-10"></TableHeadCell>
+        </TableHead>
+        <TableBody>
+          {#each Object.entries(definitions.media) as [key, media]}
+            <TableBodyRow>
+              <TableBodyCell>
+                <Input size="sm" value={key} oninput={(e) => {
+                  const newKey = (e.target as HTMLInputElement).value;
+                  definitions.media[newKey] = definitions.media[key];
+                  if (newKey !== key) delete definitions.media[key];
+                }} />
+              </TableBodyCell>
+              <TableBodyCell>
+                <Select size="sm" bind:value={media.kind}>
+                  <option value="image">image</option>
+                  <option value="icon">icon</option>
+                </Select>
+              </TableBodyCell>
+              <TableBodyCell>
+                <Select size="sm" bind:value={media.source}>
+                  <option value="bundled">bundled</option>
+                  <option value="remote">remote</option>
+                </Select>
+              </TableBodyCell>
+              <TableBodyCell>
+                <Input size="sm" bind:value={media.ref} />
+              </TableBodyCell>
+              <TableBodyCell>
+                <Button size="xs" color="red" onclick={() => removeMedia(key)}>×</Button>
+              </TableBodyCell>
+            </TableBodyRow>
+          {/each}
+        </TableBody>
+      </Table>
+    {/if}
   </div>
 </section>

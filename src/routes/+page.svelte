@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { Textarea } from "flowbite-svelte";
   import type { CmsDocumentObject } from "$lib/cms";
   import MetaEditor from "./components/MetaEditor.svelte";
   import DefinitionsEditor from "./components/DefinitionsEditor.svelte";
@@ -63,7 +62,11 @@
   <div class="w-[480px] shrink-0 border-l flex flex-col">
     <div class="px-4 py-3 border-b font-semibold text-sm">Raw JSON</div>
     <div class="flex-1 overflow-auto p-4">
-      <Textarea class="h-full font-mono text-xs" readonly>{jsonAsText}</Textarea>
+      <textarea
+        class="h-full w-full font-mono text-xs p-2 border rounded bg-gray-50 resize-none"
+        readonly
+        value={jsonAsText}
+      ></textarea>
     </div>
   </div>
 </div>
