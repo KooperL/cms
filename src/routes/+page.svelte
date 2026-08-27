@@ -40,7 +40,7 @@
           size="xs"
           onclick={() => {
             json.root.push({
-              page: { slug: "", title: "", description: "" },
+              page: { slug: "", id: "", title: "", description: "" },
               children: [],
             });
           }}

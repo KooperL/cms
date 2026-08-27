@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { ID_REGEX, NODE_TYPE_REGEX } from "$lib/utils";
   import {
     Input,
     Label,
@@ -11,13 +12,21 @@
     TableBodyCell,
     Radio,
   } from "flowbite-svelte";
-  import type { CmsNode } from "$lib/cms";
+  import type { CmsNode, CmsPage, CmsRootNode } from "$lib/cms";
   import NodeEditor from "./NodeEditor.svelte";
 
-  let { node, onRemove }: { node: CmsNode; onRemove: () => void } = $props();
+  let {
+    root,
+    path,
+    node,
+    onRemove,
+  }: { root: CmsRootNode; path: string; node: CmsNode; onRemove: () => void } =
+    $props();
 
   let showAdvanced = $state(false);
-
+  let IdIsValid = $derived(ID_REGEX.test(node.id));
+  let typeIsValid = $derived(NODE_TYPE_REGEX.test(node.type));
+  let nodeIsValid = $derived(typeIsValid && IdIsValid);
   function addProp() {
     if (!node.props) node.props = {};
     node.props[""] = "";
@@ -84,15 +93,16 @@
       <Label class="text-xs">id</Label>
       <Input
         size="sm"
-        {...node.id ? {} : { color: "red" }}
         bind:value={node.id}
+        {...IdIsValid ? {} : { color: "red" }}
+        required
       />
     </div>
     <div>
       <Label class="text-xs">type</Label>
       <Input
         size="sm"
-        {...node.type ? {} : { color: "red" }}
+        {...typeIsValid ? {} : { color: "red" }}
         bind:value={node.type}
       />
     </div>
@@ -151,10 +161,15 @@
   <div class="space-y-1">
     <div class="flex items-center gap-2">
       <span class="text-xs font-medium">children</span>
-      <Button size="xs" onclick={addChild}>+</Button>
+      <Button size="xs" onclick={addChild} disabled={!nodeIsValid}>+</Button>
     </div>
     {#each node.children ?? [] as child, i}
-      <NodeEditor node={child} onRemove={() => removeChild(i)} />
+      <NodeEditor
+        {root}
+        path={`${path}${node.id ?? ""}`}
+        node={child}
+        onRemove={() => removeChild(i)}
+      />
     {/each}
   </div>
 

@@ -47,6 +47,7 @@ export interface CmsRootNode {
 
 export interface CmsPage {
   slug: string;
+  id: string;
   title: string;
   description: string;
 }
@@ -68,10 +69,8 @@ type CmsNodeProps = Record<string, string>
 type DOMEvent = string
 type FunctionName = string
 type FunctionParams = Record<string, string>
-type BindingType = string
 export interface CmsEvent {
   type: DOMEvent;
-  action: BindingType;
   name?: FunctionName;
   params?: FunctionParams;
 }

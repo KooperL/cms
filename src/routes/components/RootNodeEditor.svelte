@@ -1,9 +1,13 @@
 <script lang="ts">
+  import { ID_REGEX } from "$lib/utils";
   import { Input, Label, Button, Textarea } from "flowbite-svelte";
   import type { CmsRootNode } from "$lib/cms";
   import NodeEditor from "./NodeEditor.svelte";
 
-  let { node, onRemove }: { node: CmsRootNode; onRemove: () => void } = $props();
+  let { node, onRemove }: { node: CmsRootNode; onRemove: () => void } =
+    $props();
+  const IdIsValid = $derived(ID_REGEX.test(node.page.id));
+  const nodeIsValid = $derived(IdIsValid);
 </script>
 
 <div class="border rounded-lg p-4 space-y-3">
@@ -16,6 +20,14 @@
     <div>
       <Label>slug</Label>
       <Input bind:value={node.page.slug} />
+    </div>
+    <div>
+      <Label>id</Label>
+      <Input
+        bind:value={node.page.id}
+        {...IdIsValid ? {} : { color: "red" }}
+        required
+      />
     </div>
     <div>
       <Label>title</Label>
@@ -31,6 +43,7 @@
     <div class="flex items-center gap-2">
       <h4 class="font-medium text-sm">Children</h4>
       <Button
+        disabled={!nodeIsValid}
         size="xs"
         onclick={() => {
           node.children.push({ id: "", type: "" });
@@ -42,6 +55,8 @@
 
     {#each node.children as child, i}
       <NodeEditor
+        root={node}
+        path={`${node.page?.id ?? ""}`}
         node={child}
         onRemove={() => node.children.splice(i, 1)}
       />
