@@ -52,6 +52,7 @@
       {#each json.root as rootNode, i}
         <RootNodeEditor
           node={rootNode}
+          definitions={json._definitions}
           onRemove={() => json.root.splice(i, 1)}
         />
       {/each}

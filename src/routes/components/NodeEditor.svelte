@@ -11,29 +11,133 @@
     TableHeadCell,
     TableBodyCell,
     Radio,
+    Select,
+    Textarea,
   } from "flowbite-svelte";
-  import type { CmsNode, CmsPage, CmsRootNode } from "$lib/cms";
+  import type { CmsDefinitions, CmsNode, CmsPage, CmsRootNode } from "$lib/cms";
   import NodeEditor from "./NodeEditor.svelte";
 
   let {
     root,
+    definitions,
     path,
     node,
     onRemove,
-  }: { root: CmsRootNode; path: string; node: CmsNode; onRemove: () => void } =
-    $props();
+  }: {
+    root: CmsRootNode;
+    path: string;
+    definitions: CmsDefinitions;
+    node: CmsNode;
+    onRemove: () => void;
+  } = $props();
 
   let showAdvanced = $state(false);
   let IdIsValid = $derived(ID_REGEX.test(node.id));
   let typeIsValid = $derived(NODE_TYPE_REGEX.test(node.type));
   let nodeIsValid = $derived(typeIsValid && IdIsValid);
+
+  // --- Binding helpers ---
+  type PropBinding = "none" | "i18n" | "media";
+
+  function getBindingType(value: string): PropBinding {
+    if (value.startsWith("@i18n:")) return "i18n";
+    if (value.startsWith("@media:")) return "media";
+    return "none";
+  }
+
+  function getI18nKey(value: string): string {
+    return value.replace(/^@i18n:/, "");
+  }
+
+  function getMediaKey(value: string): string {
+    return value.replace(/^@media:/, "");
+  }
+
+  function i18nKeyForProp(propName: string): string {
+    return `${path}.${node.id}.${propName}`;
+  }
+
+  function setPropBinding(propName: string, binding: PropBinding) {
+    if (!node.props) return;
+    const currentValue = node.props[propName];
+    const currentBinding = getBindingType(currentValue);
+    if (binding === currentBinding) return;
+
+    // Extract the plain text value from the current binding
+    let plainText = currentValue;
+    if (currentBinding === "i18n") {
+      const key = getI18nKey(currentValue);
+      plainText = definitions.i18n[key] ?? "";
+    } else if (currentBinding === "media") {
+      plainText = "";
+    }
+
+    if (binding === "i18n") {
+      const i18nKey = i18nKeyForProp(propName);
+      definitions.i18n[i18nKey] = plainText;
+      node.props[propName] = `@i18n:${i18nKey}`;
+    } else if (binding === "media") {
+      node.props[propName] = "@media:";
+    } else {
+      node.props[propName] = plainText;
+    }
+  }
+
+  function setPropMediaKey(propName: string, mediaKey: string) {
+    if (!node.props) return;
+    node.props[propName] = `@media:${mediaKey}`;
+  }
+
+  // --- Styling helpers ---
+  function getStylingClassKey(): string {
+    if (!node.styling) return "";
+    const prefix = `@styling:${node.type}.`;
+    if (node.styling.startsWith(prefix)) {
+      return node.styling.slice(prefix.length);
+    }
+    return "";
+  }
+
+  function setStylingClassKey(key: string) {
+    if (!key) {
+      node.styling = undefined;
+    } else {
+      node.styling = `@styling:${node.type}.${key}`;
+    }
+  }
+
+  // --- Prop management ---
   function addProp() {
     if (!node.props) node.props = {};
     node.props[""] = "";
   }
 
   function removeProp(key: string) {
-    if (node.props) delete node.props[key];
+    if (node.props) {
+      // Clean up i18n entry if bound
+      if (getBindingType(node.props[key]) === "i18n") {
+        delete definitions.i18n[getI18nKey(node.props[key])];
+      }
+      delete node.props[key];
+    }
+  }
+
+  function renameProp(oldKey: string, newKey: string) {
+    if (newKey === oldKey || !node.props) return;
+    const value = node.props[oldKey];
+
+    // If i18n bound, update the i18n key
+    if (getBindingType(value) === "i18n") {
+      const oldI18nKey = getI18nKey(value);
+      const text = definitions.i18n[oldI18nKey] ?? "";
+      delete definitions.i18n[oldI18nKey];
+      const newI18nKey = i18nKeyForProp(newKey);
+      definitions.i18n[newI18nKey] = text;
+      node.props[newKey] = `@i18n:${newI18nKey}`;
+    } else {
+      node.props[newKey] = value;
+    }
+    delete node.props[oldKey];
   }
 
   function addEvent() {
@@ -108,12 +212,20 @@
     </div>
   </div>
 
+  <!-- Styling: always a reference to styleClasses -->
   <div>
     <Label class="text-xs">styling</Label>
-    <Input size="sm" bind:value={node.styling} />
+    <Select size="sm" value={getStylingClassKey()} onchange={(e) => setStylingClassKey((e.target as HTMLSelectElement).value)}>
+      <option value="">-- none --</option>
+      {#each Object.keys(definitions.styleClasses) as key}
+        {#if key !== ""}
+          <option value={key}>{key}</option>
+        {/if}
+      {/each}
+    </Select>
   </div>
 
-  <!-- Props as table -->
+  <!-- Props as table with binding support -->
   <div class="space-y-1">
     <div class="flex items-center gap-2">
       <span class="text-xs font-medium">props</span>
@@ -123,27 +235,56 @@
       <Table striped>
         <TableHead>
           <TableHeadCell>key</TableHeadCell>
+          <TableHeadCell>binding</TableHeadCell>
           <TableHeadCell>value</TableHeadCell>
           <TableHeadCell class="w-10"></TableHeadCell>
         </TableHead>
         <TableBody>
           {#each Object.entries(node.props ?? {}) as [key, value]}
+            {@const binding = getBindingType(value)}
             <TableBodyRow>
               <TableBodyCell>
                 <Input
                   size="sm"
                   value={key}
                   oninput={(e) => {
-                    const newKey = (e.target as HTMLInputElement).value;
-                    if (node.props) {
-                      node.props[newKey] = node.props[key];
-                      if (newKey !== key) delete node.props[key];
-                    }
+                    renameProp(key, (e.target as HTMLInputElement).value);
                   }}
                 />
               </TableBodyCell>
               <TableBodyCell>
-                <Input size="sm" bind:value={node.props![key]} />
+                <Select
+                  size="sm"
+                  value={binding}
+                  onchange={(e) => setPropBinding(key, (e.target as HTMLSelectElement).value as PropBinding)}
+                >
+                  <option value="none">none</option>
+                  <option value="i18n">i18n</option>
+                  <option value="media">media</option>
+                </Select>
+              </TableBodyCell>
+              <TableBodyCell>
+                {#if binding === "i18n"}
+                  <Textarea
+                    rows={2}
+                    bind:value={definitions.i18n[getI18nKey(value)]}
+                  />
+                {:else if binding === "media"}
+                  <Select
+                    size="sm"
+                    value={getMediaKey(value)}
+                    onchange={(e) => setPropMediaKey(key, (e.target as HTMLSelectElement).value)}
+                  >
+                    <option value="">-- select media --</option>
+                    {#each Object.keys(definitions.media) as mediaKey}
+                      {#if mediaKey !== ""}
+                        <option value={mediaKey}>{mediaKey}</option>
+                      {/if}
+                    {/each}
+                  </Select>
+                {:else}
+                  <Input size="sm" bind:value={node.props![key]} />
+                {/if}
               </TableBodyCell>
               <TableBodyCell>
                 <Button size="xs" color="red" onclick={() => removeProp(key)}
@@ -166,7 +307,8 @@
     {#each node.children ?? [] as child, i}
       <NodeEditor
         {root}
-        path={`${path}${node.id ?? ""}`}
+        path={`${path}.${node.id ?? ""}`}
+        {definitions}
         node={child}
         onRemove={() => removeChild(i)}
       />

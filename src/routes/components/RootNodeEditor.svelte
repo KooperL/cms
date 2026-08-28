@@ -1,10 +1,14 @@
 <script lang="ts">
   import { ID_REGEX } from "$lib/utils";
   import { Input, Label, Button, Textarea } from "flowbite-svelte";
-  import type { CmsRootNode } from "$lib/cms";
+  import type { CmsDefinitions, CmsRootNode } from "$lib/cms";
   import NodeEditor from "./NodeEditor.svelte";
 
-  let { node, onRemove }: { node: CmsRootNode; onRemove: () => void } =
+  let {
+    node,
+    definitions,
+    onRemove,
+  }: { node: CmsRootNode; definitions: CmsDefinitions; onRemove: () => void } =
     $props();
   const IdIsValid = $derived(ID_REGEX.test(node.page.id));
   const nodeIsValid = $derived(IdIsValid);
@@ -57,6 +61,7 @@
       <NodeEditor
         root={node}
         path={`${node.page?.id ?? ""}`}
+        {definitions}
         node={child}
         onRemove={() => node.children.splice(i, 1)}
       />
