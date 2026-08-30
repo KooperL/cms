@@ -14,7 +14,7 @@
     Select,
     Textarea,
   } from "flowbite-svelte";
-  import type { CmsDefinitions, CmsNode, CmsPage, CmsRootNode } from "$lib/cms";
+  import type { CmsDefinitions, CmsNode, CmsPage, CmsRootNode, CmsEvent } from "$lib/cms";
   import NodeEditor from "./NodeEditor.svelte";
 
   let {
@@ -149,6 +149,21 @@
     if (node.events) node.events.splice(i, 1);
   }
 
+  function addEventParam(event: CmsEvent) {
+    if (!event.params) event.params = {};
+    event.params[""] = "";
+  }
+
+  function removeEventParam(event: CmsEvent, key: string) {
+    if (event.params) delete event.params[key];
+  }
+
+  function renameEventParam(event: CmsEvent, oldKey: string, newKey: string) {
+    if (!event.params || newKey === oldKey) return;
+    event.params[newKey] = event.params[oldKey];
+    delete event.params[oldKey];
+  }
+
   function toggleRepeat() {
     if (node.repeat) {
       node.repeat = undefined;
@@ -156,7 +171,6 @@
       node.repeat = {
         dataSource: "",
         itemKey: "",
-        template: { id: "", type: "" },
       };
     }
   }
@@ -215,7 +229,12 @@
   <!-- Styling: always a reference to styleClasses -->
   <div>
     <Label class="text-xs">styling</Label>
-    <Select size="sm" value={getStylingClassKey()} onchange={(e) => setStylingClassKey((e.target as HTMLSelectElement).value)}>
+    <Select
+      size="sm"
+      value={getStylingClassKey()}
+      onchange={(e) =>
+        setStylingClassKey((e.target as HTMLSelectElement).value)}
+    >
       <option value="">-- none --</option>
       {#each Object.keys(definitions.styleClasses) as key}
         {#if key !== ""}
@@ -256,7 +275,11 @@
                 <Select
                   size="sm"
                   value={binding}
-                  onchange={(e) => setPropBinding(key, (e.target as HTMLSelectElement).value as PropBinding)}
+                  onchange={(e) =>
+                    setPropBinding(
+                      key,
+                      (e.target as HTMLSelectElement).value as PropBinding,
+                    )}
                 >
                   <option value="none">none</option>
                   <option value="i18n">i18n</option>
@@ -273,7 +296,11 @@
                   <Select
                     size="sm"
                     value={getMediaKey(value)}
-                    onchange={(e) => setPropMediaKey(key, (e.target as HTMLSelectElement).value)}
+                    onchange={(e) =>
+                      setPropMediaKey(
+                        key,
+                        (e.target as HTMLSelectElement).value,
+                      )}
                   >
                     <option value="">-- select media --</option>
                     {#each Object.keys(definitions.media) as mediaKey}
@@ -327,6 +354,7 @@
           <TableHead>
             <TableHeadCell>type</TableHeadCell>
             <TableHeadCell>name</TableHeadCell>
+            <TableHeadCell>params</TableHeadCell>
             <TableHeadCell class="w-10"></TableHeadCell>
           </TableHead>
           <TableBody>
@@ -337,6 +365,28 @@
                 </TableBodyCell>
                 <TableBodyCell>
                   <Input size="sm" bind:value={event.name} />
+                </TableBodyCell>
+                <TableBodyCell>
+                  <div class="space-y-1">
+                    <Button size="xs" onclick={() => addEventParam(event)}>+</Button>
+                    {#if Object.keys(event.params ?? {}).length > 0}
+                      <div class="pl-2 space-y-1 border-l">
+                        {#each Object.entries(event.params ?? {}) as [paramKey, paramValue]}
+                          <div class="flex gap-1 items-center">
+                            <Input
+                              size="sm"
+                              value={paramKey}
+                              oninput={(e) => {
+                                renameEventParam(event, paramKey, (e.target as HTMLInputElement).value);
+                              }}
+                            />
+                            <Input size="sm" bind:value={event.params![paramKey]} />
+                            <Button size="xs" color="red" onclick={() => removeEventParam(event, paramKey)}>×</Button>
+                          </div>
+                        {/each}
+                      </div>
+                    {/if}
+                  </div>
                 </TableBodyCell>
                 <TableBodyCell>
                   <Button size="xs" color="red" onclick={() => removeEvent(i)}
@@ -367,21 +417,6 @@
           <div>
             <Label class="text-xs">itemKey</Label>
             <Input size="sm" bind:value={node.repeat.itemKey} />
-          </div>
-          <div>
-            <Label class="text-xs">template</Label>
-            <div class="grid grid-cols-2 gap-1">
-              <Input
-                size="sm"
-                placeholder="id"
-                bind:value={node.repeat.template.id}
-              />
-              <Input
-                size="sm"
-                placeholder="type"
-                bind:value={node.repeat.template.type}
-              />
-            </div>
           </div>
         </div>
       {/if}

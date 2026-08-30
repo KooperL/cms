@@ -78,7 +78,6 @@ export interface CmsEvent {
 export interface CmsRepeat {
   dataSource: string;
   itemKey: string;
-  template: CmsNode;
 }
 
 export interface CmsGate {
