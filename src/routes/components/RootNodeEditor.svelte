@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ID_REGEX } from "$lib/utils";
+  import { ID_REGEX, SLUG_REGEX } from "$lib/utils";
   import { Input, Label, Button, Textarea } from "flowbite-svelte";
   import type { CmsDefinitions, CmsRootNode } from "$lib/cms";
   import NodeEditor from "./NodeEditor.svelte";
@@ -11,6 +11,7 @@
   }: { node: CmsRootNode; definitions: CmsDefinitions; onRemove: () => void } =
     $props();
   const IdIsValid = $derived(ID_REGEX.test(node.page.id));
+  const slugIsValid = $derived(SLUG_REGEX.test(node.page.slug));
   const nodeIsValid = $derived(IdIsValid);
 </script>
 
@@ -23,7 +24,10 @@
   <div class="grid grid-cols-2 gap-3">
     <div>
       <Label>slug</Label>
-      <Input bind:value={node.page.slug} />
+      <Input
+        bind:value={node.page.slug}
+        {...slugIsValid || node.page.slug.length === 0 ? {} : { color: "red" }}
+      />
     </div>
     <div>
       <Label>id</Label>

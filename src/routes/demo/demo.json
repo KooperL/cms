@@ -1,0 +1,162 @@
+{
+  "_meta": {
+    "id": "test-1",
+    "author": "demo",
+    "description": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et.",
+    "revisions": {
+      "major": "0",
+      "minor": "1"
+    }
+  },
+  "_definitions": {
+    "tokens": {},
+    "i18n": {
+      "about-page.background.value": "Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.\n\nLorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.",
+      "about-page.education-container.title.value": "Lorem university",
+      "about-page.education-container.education-card.education-history.value": "Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos."
+    },
+    "media": {
+      "placeholder600x400": {
+        "kind": "image",
+        "source": "remote",
+        "ref": "https://placehold.co/600x400"
+      }
+    },
+    "styleClasses": {
+      "container-vertical": "container-vertical"
+    }
+  },
+  "root": [
+    {
+      "page": {
+        "slug": "/about",
+        "id": "about-page",
+        "title": "About",
+        "description": "About the author of this example"
+      },
+      "children": [
+        {
+          "id": "background",
+          "type": "textarea",
+          "props": {
+            "value": "@i18n:about-page.background.value"
+          }
+        },
+        {
+          "id": "education-container",
+          "type": "container",
+          "styling": "@styling:container.container-vertical",
+          "children": [
+            {
+              "id": "education-title",
+              "type": "title",
+              "props": {
+                "value": "@i18n:about-page.education-container.title.value"
+              }
+            },
+            {
+              "id": "education-card",
+              "type": "card",
+              "children": [
+                {
+                  "id": "education-image",
+                  "type": "image",
+                  "props": {
+                    "media": "@media:placeholder600x400"
+                  },
+                  "children": []
+                },
+                {
+                  "id": "education-history",
+                  "type": "textarea",
+                  "props": {
+                    "value": "@i18n:about-page.education-container.education-card.education-history.value"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "page": {
+        "slug": "/form",
+        "id": "form-page",
+        "title": "Form",
+        "description": "Testing integrations"
+      },
+      "children": [
+        {
+          "id": "substitutions-container",
+          "type": "container",
+          "children": [
+            {
+              "id": "substitutions",
+              "type": "textarea",
+              "styling": "",
+              "props": {
+                "value": "Replace text from javascript by wrapping a word in curly brackets! For example: {{randomNumber}} was a randomly generated number"
+              }
+            }
+          ]
+        },
+        {
+          "id": "iterables-container",
+          "type": "container",
+          "children": [
+            {
+              "id": "iterables",
+              "type": "table",
+              "props": {
+                "col1": "{{number}}",
+                "col2": "{{square}}"
+              },
+              "children": [],
+              "repeat": {
+                "dataSource": "{{tableOfNumbersAndTheirSquares}}",
+                "itemKey": "numbersAndItsSquares"
+              }
+            }
+          ]
+        },
+        {
+          "id": "javascript-bindings-functions-container",
+          "type": "container",
+          "children": [
+            {
+              "id": "substitutions",
+              "type": "textarea",
+              "styling": "",
+              "props": {
+                "value": "Your value was: {{jsDemoBoundInputValue}}"
+              }
+            },
+            {
+              "id": "javascript-bindings-functions",
+              "type": "container",
+              "children": [
+                {
+                  "id": "input",
+                  "type": "input",
+                  "props": {
+                    "value": "{{jsDemoBoundInputValue}}"
+                  },
+                  "events": [
+                    {
+                      "type": "Function",
+                      "name": "updateStateOnTextChange",
+                      "params": {
+                        "newValue": "{{event.value}}"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
