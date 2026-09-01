@@ -63,11 +63,12 @@
     const currentBinding = getBindingType(currentValue);
     if (binding === currentBinding) return;
 
-    // Extract the plain text value from the current binding
+    // Extract the plain text value from the current binding and clean up old references
     let plainText = currentValue;
     if (currentBinding === "i18n") {
       const key = getI18nKey(currentValue);
       plainText = definitions.i18n[key] ?? "";
+      delete definitions.i18n[key];
     } else if (currentBinding === "media") {
       plainText = "";
     }
@@ -124,9 +125,23 @@
 
   function renameProp(oldKey: string, newKey: string) {
     if (newKey === oldKey || !node.props) return;
+    // If the new key already exists, abort to avoid collision
+    if (newKey in node.props && newKey !== oldKey) return;
+
     const value = node.props[oldKey];
 
-    // If i18n bound, update the i18n key
+    // Rebuild the props object preserving insertion order with the new key in place
+    const rebuilt: Record<string, string> = {};
+    for (const [k, v] of Object.entries(node.props)) {
+      if (k === oldKey) {
+        rebuilt[newKey] = v;
+      } else {
+        rebuilt[k] = v;
+      }
+    }
+    node.props = rebuilt;
+
+    // If i18n bound, update the i18n key to match the new prop name
     if (getBindingType(value) === "i18n") {
       const oldI18nKey = getI18nKey(value);
       const text = definitions.i18n[oldI18nKey] ?? "";
@@ -134,10 +149,7 @@
       const newI18nKey = i18nKeyForProp(newKey);
       definitions.i18n[newI18nKey] = text;
       node.props[newKey] = `@i18n:${newI18nKey}`;
-    } else {
-      node.props[newKey] = value;
     }
-    delete node.props[oldKey];
   }
 
   function addEvent() {
@@ -160,8 +172,18 @@
 
   function renameEventParam(event: CmsEvent, oldKey: string, newKey: string) {
     if (!event.params || newKey === oldKey) return;
-    event.params[newKey] = event.params[oldKey];
-    delete event.params[oldKey];
+    if (newKey in event.params && newKey !== oldKey) return;
+
+    // Rebuild preserving insertion order
+    const rebuilt: Record<string, string> = {};
+    for (const [k, v] of Object.entries(event.params)) {
+      if (k === oldKey) {
+        rebuilt[newKey] = v;
+      } else {
+        rebuilt[k] = v;
+      }
+    }
+    event.params = rebuilt;
   }
 
   function toggleRepeat() {
