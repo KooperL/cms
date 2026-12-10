@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { ID_REGEX, SLUG_REGEX } from "$lib/utils";
+  import { ID_REGEX, SLUG_REGEX } from "#lib/utils";
   import { Input, Label, Button, Textarea } from "flowbite-svelte";
-  import type { CmsDefinitions, CmsRootNode } from "$lib/cms";
+  import type { CmsDefinitions, CmsRootNode } from "#lib/cms";
   import NodeEditor from "./NodeEditor.svelte";
 
   let {

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ID_REGEX, NODE_TYPE_REGEX } from "$lib/utils";
+  import { ID_REGEX, NODE_TYPE_REGEX } from "#lib/utils";
   import {
     Input,
     Label,
@@ -14,7 +14,13 @@
     Select,
     Textarea,
   } from "flowbite-svelte";
-  import type { CmsDefinitions, CmsNode, CmsPage, CmsRootNode, CmsEvent } from "$lib/cms";
+  import type {
+    CmsDefinitions,
+    CmsNode,
+    CmsPage,
+    CmsRootNode,
+    CmsEvent,
+  } from "#lib/cms";
   import NodeEditor from "./NodeEditor.svelte";
 
   let {
@@ -390,7 +396,9 @@
                 </TableBodyCell>
                 <TableBodyCell>
                   <div class="space-y-1">
-                    <Button size="xs" onclick={() => addEventParam(event)}>+</Button>
+                    <Button size="xs" onclick={() => addEventParam(event)}
+                      >+</Button
+                    >
                     {#if Object.keys(event.params ?? {}).length > 0}
                       <div class="pl-2 space-y-1 border-l">
                         {#each Object.entries(event.params ?? {}) as [paramKey, paramValue]}
@@ -399,11 +407,23 @@
                               size="sm"
                               value={paramKey}
                               oninput={(e) => {
-                                renameEventParam(event, paramKey, (e.target as HTMLInputElement).value);
+                                renameEventParam(
+                                  event,
+                                  paramKey,
+                                  (e.target as HTMLInputElement).value,
+                                );
                               }}
                             />
-                            <Input size="sm" bind:value={event.params![paramKey]} />
-                            <Button size="xs" color="red" onclick={() => removeEventParam(event, paramKey)}>×</Button>
+                            <Input
+                              size="sm"
+                              bind:value={event.params![paramKey]}
+                            />
+                            <Button
+                              size="xs"
+                              color="red"
+                              onclick={() => removeEventParam(event, paramKey)}
+                              >×</Button
+                            >
                           </div>
                         {/each}
                       </div>

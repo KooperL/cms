@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { CmsDocumentObject } from "$lib/cms";
+  import type { CmsDocumentObject } from "#lib/cms";
   import MetaEditor from "./components/MetaEditor.svelte";
   import DefinitionsEditor from "./components/DefinitionsEditor.svelte";
   import RootNodeEditor from "./components/RootNodeEditor.svelte";

@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { resolveDocument } from "$lib/parser";
-  import type { CmsDocumentObject } from "$lib/cms";
+  import { resolveDocument } from "#lib/parser";
+  import type { CmsDocumentObject } from "#lib/cms";
   import NodeRenderer from "./NodeRenderer.svelte";
   import demoData from "./demo.json";
-  import type { FunctionRegistry } from "$lib/events";
+  import type { FunctionRegistry } from "#lib/events";
 
   // Stable (non-reactive) variables — computed once at module init
   const randomNumber = Math.floor(Math.random() * 100);
@@ -27,7 +27,9 @@
   });
 
   // Re-resolve document whenever variables change
-  const resolved = $derived(resolveDocument(demoData as CmsDocumentObject, variables));
+  const resolved = $derived(
+    resolveDocument(demoData as CmsDocumentObject, variables),
+  );
 
   // Function registry: maps CMS event names to handler implementations
   const functions: FunctionRegistry = {

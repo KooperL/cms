@@ -1,14 +1,14 @@
 <script lang="ts">
-  import type { ResolvedNode } from "$lib/parser";
+  import type { ResolvedNode } from "#lib/parser";
   import NodeRenderer from "./NodeRenderer.svelte";
-  import CmsTitle from "$lib/components/CmsTitle.svelte";
-  import CmsText from "$lib/components/CmsText.svelte";
-  import CmsContainer from "$lib/components/CmsContainer.svelte";
-  import CmsCard from "$lib/components/CmsCard.svelte";
-  import CmsImage from "$lib/components/CmsImage.svelte";
-  import CmsInput from "$lib/components/CmsInput.svelte";
-  import CmsTable from "$lib/components/CmsTable.svelte";
-  import type { FunctionRegistry } from "$lib/events";
+  import CmsTitle from "#lib/components/CmsTitle.svelte";
+  import CmsText from "#lib/components/CmsText.svelte";
+  import CmsContainer from "#lib/components/CmsContainer.svelte";
+  import CmsCard from "#lib/components/CmsCard.svelte";
+  import CmsImage from "#lib/components/CmsImage.svelte";
+  import CmsInput from "#lib/components/CmsInput.svelte";
+  import CmsTable from "#lib/components/CmsTable.svelte";
+  import type { FunctionRegistry } from "#lib/events";
 
   let {
     node,

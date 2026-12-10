@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Input } from "flowbite-svelte";
-  import type { CmsEvent } from "$lib/cms";
-  import { dispatchEvents, type FunctionRegistry } from "$lib/events";
+  import type { CmsEvent } from "#lib/cms";
+  import { dispatchEvents, type FunctionRegistry } from "#lib/events";
 
   let {
     value = "",

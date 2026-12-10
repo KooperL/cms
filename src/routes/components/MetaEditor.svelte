@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Input, Label } from "flowbite-svelte";
-  import type { CmsMeta } from "$lib/cms";
+  import type { CmsMeta } from "#lib/cms";
 
   let { meta }: { meta: CmsMeta } = $props();
 </script>
